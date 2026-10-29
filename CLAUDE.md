@@ -328,6 +328,31 @@ VERIDA 앱 브라우저 검증을 **세 경로로 명시적으로 분리**한다
 
 ---
 
+### session-link  🔗
+
+세션 기록(`~/.claude/projects/<인코딩>/`)을 워크스페이스 `.claude-sessions/` 로 옮기고 **폴더 링크**를 남긴다.
+기록의 수명이 프로젝트와 같아지고(폴더를 지우면 기록도 지워진다), 30일 자동 삭제에서 벗어난다.
+한 번 링크하면 이후 새 세션은 자동으로 워크스페이스에 쌓인다. 크기 표 + 고른 세션 삭제.
+
+| 스킬 | 명령 | 역할 |
+|---|---|---|
+| kai-session-link | `/kai-session-link [scan\|link\|delete\|restore] [W]` | 보관·크기 보고·삭제·되돌리기 |
+
+**설계 원칙 (수정 시 지킬 것)**
+
+1. **폴더 단위 링크만 쓴다** — 파일 단위 링크는 `claude -r` 목록에서 사라진다(목록이 `Dirent.isFile()` 로
+   거름, 2026-10-29 실측·소스 확인). `claude -r <id>` 직접 열기는 되지만 이름으로 고를 수 없어 무가치
+2. **실행 중인 세션이 있는 폴더는 옮기지 않는다** — 내장→외장은 복사+삭제라 그 사이 기록을 잃는다.
+   `~/.claude/sessions/<pid>.json` 의 pid 생존 + 2분 이내 수정을 둘 다 본다. W 루트는 W 밖 세션에서 링크
+3. **조작은 `session-link.py` 하나로만** — 자동 모드 분류기가 손 `mv`/`ln` 을 "기록 변조"로 막는다.
+   `settings.json` 허용 규칙이 `~/.claude/skills/kai-session-link/session-link.py` 경로에 묶여 있다
+4. **복사 → 내용 비교 → 교체** 순서. 검증 실패면 원본을 건드리지 않는다
+5. 전제: `cleanupPeriodDays: 3650`
+
+설치: `bash {repo}/session-link/install.sh` → `~/.claude/skills/kai-session-link/{SKILL.md,session-link.py}` 링크.
+
+---
+
 ### sermon-correction
 
 한국어 설교 원문 → 발표용 축약 교정본(HTML + Notion) 변환. 색상 코딩(보존/삭제/수정/추가/성경구절/배경설명)으로 읽을 부분과 건너뛸 부분을 시각 구분.
