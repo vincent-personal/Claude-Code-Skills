@@ -25,6 +25,11 @@ for skill in kai-mobile-native; do
   mkdir -p "$TARGET_DIR"
   ln -sf "$SKILLS_DIR/$skill/SKILL.md" "$TARGET_FILE"
   echo "✓ 스킬 $skill → $TARGET_FILE"
+  # 참조 문서(네이티브 표면 상세) — 폴더째 링크
+  if [ -d "$SKILLS_DIR/$skill/references" ]; then
+    ln -sfn "$SKILLS_DIR/$skill/references" "$TARGET_DIR/references"
+    echo "✓ 참조 $skill/references → $TARGET_DIR/references"
+  fi
 done
 
 echo ""
@@ -34,4 +39,4 @@ echo "사용법:"
 echo "  /kai-mobile-native /members/list   # 그 화면(+시트·서랍 등 숨은 부품)만"
 echo "  /kai-mobile-native 전체            # 앱의 모든 사용 화면"
 echo ""
-echo "원칙: 모바일 웹 뷰만 바꾼다 — 데스크톱은 절대 변경 금지(1440 Before/After 비교 필수)"
+echo "원칙: 기존 디자인 컨셉 유지 · 모바일 웹은 데스크톱 절대 불변 · Ionic 네이티브는 아이폰(밀어서 뒤로)·안드로이드(백 버튼) 습관 둘 다"
