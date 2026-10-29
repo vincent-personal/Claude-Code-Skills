@@ -54,9 +54,14 @@ allowed-tools:
 **핵심 원칙 5 — 이중 구현 비교 + 전수 진열 + 칩 주소 체계:** Playground의 모든 데모 셀은 **Tailwind 구현과 PrimeNG 구현을 나란히** 넣어 비교 가능해야 하고(한쪽 생략 금지), 컴포넌트 인벤토리(Step 2)는 **레퍼런스뿐 아니라 타겟 코드베이스의 기존 컴포넌트 유닛까지 전수 검색**하여 최대한 모두 진열한다. 각 데모 셀에는 유니크 ID 칩(`pg://{섹션}/{슬러그}`, 클릭=복사)을 붙여 사람↔AI 디자인 지정의 공용 언어로 쓴다.
 → 방법론 상세(공유 컴포넌트 추출·API 컨벤션·오버레이 래퍼·p-table 방식·칩 시스템·운영 규칙)는 **`references/shared-ui-playbook.md`를 반드시 읽고 따른다** (churchon-console 실물 기반 플레이북).
 
-**핵심 원칙 6 — 모드별 보완 문서 참조:** 규칙 문서 산출(Step 3·Step 7)과 검증 체크리스트 작성 시 `references/00-common-design-system-rules.md`(공통) + 실행 모드에 해당하는 문서 1부(`references/01-ionic.md` / `references/02-tailwind-primeng.md` / `references/03-tailwind-spartan.md`)를 참고하여 함정·체크리스트 항목을 산출물에 반영한다. 이 문서들은 본 스킬 규정의 **보완**이며, 충돌 시 스킬 규정이 우선한다.
+**핵심 원칙 6 — 모드별 보완 문서 참조:** 규칙 문서 산출(Step 3·Step 7)과 검증 체크리스트 작성 시 `references/00-common-design-system-rules.md`(공통) + 실행 모드에 해당하는 문서 1부(`references/01-ionic.md` / `references/02-tailwind-primeng.md` / `references/03-tailwind-spartan.md`) + 전 모드 공통 `references/04-back-navigation-layers.md`·`references/05-mobile-native-ux.md`를 참고하여 함정·체크리스트 항목을 산출물에 반영한다. 이 문서들은 본 스킬 규정의 **보완**이며, 충돌 시 스킬 규정이 우선한다.
 
 **핵심 원칙 7 — 아이콘 기본값은 Iconify (전 모드 공통):** 사용자가 특별히 명시하지 않는 한 아이콘은 **Iconify**(`iconify-icon` 웹컴포넌트)를 쓴다. Angular 컴포넌트에서 사용 시 `schemas: [CUSTOM_ELEMENTS_SCHEMA]` 필수. 레퍼런스가 다른 아이콘셋(lucide·heroicons·ionicons 등)을 쓰면 해당 아이콘을 Iconify 컬렉션 이름(`lucide:*`, `heroicons:*` 등)으로 매핑해 기록한다. primeicons(PrimeNG 내부)·ionicons(Ionic 내부)은 라이브러리 컴포넌트가 자체 요구하는 곳에만 남기고, **앱 레벨 아이콘은 Iconify로 통일**한다. 이 규칙은 design-rules.md·CLAUDE.md 마커 블록에도 포함시킨다.
+
+
+**핵심 원칙 8 — 뒤로가기 = 맨 위 겹침 한 겹 닫기 (전 모드 공통):** 사용자는 안드로이드 백·데스크톱 브라우저 뒤로·iOS 가장자리 스와이프로 겹침을 닫는다. 신호는 두 계열 — **브라우저 안은 `popstate`**(마커 칸 장치), **Capacitor 네이티브의 안드로이드 물리 백은 Ionic `ionBackButton`**(popstate 아님). 바텀 시트·드로워·다이얼로그·전체 화면 다이얼로그·모달·확인창·라이트박스·터치 팝오버는 **뒤로가기로 맨 위 한 겹만 닫혀야** 한다 — 안 되면 뒤로가기가 겹침을 무시하고 페이지를 떠난다. 이 동작은 화면이 아니라 **오버레이 래퍼(공용 컴포넌트)가 기본으로 소유**한다(래퍼만 쓰면 공짜). 규약·사용자 계약(B1~B10)·함정·모드별 적용은 **`references/04-back-navigation-layers.md`**, 이식용 Angular 레퍼런스 구현은 **`references/back-layers-impl/`**(churchon-console 실물 사본 — spartan·primeng은 래퍼 배선까지 그대로, **Ionic은 04 문서 4-ION: 네이티브 = 주원성경 실물 `references/ionic-back-impl/`, 브라우저 = 같은 ChurchOn 코어 + Ionic 생명주기 어댑터**). 타겟에 장치가 이미 있으면 재발명 금지.
+
+**핵심 원칙 9 — 모바일 네이티브 UX의 토대를 디자인 시스템에 굽는다 (전 모드 공통):** 모바일 웹 화면은 "데스크톱 축소 반응형"이 아니라 네이티브 앱 수준이어야 한다. 화면 단위 재설계는 전역 스킬 **`/kai-mobile-native`**의 몫이고, 이 스킬은 그 화면들이 기대는 **토대** — 모바일 분기 전용 토큰(행 48/56/64·선행 열 40·터치 44·입력 16px·시트·하단 확정 바·FAB), 폰에서 시트/전체 화면 흐름 안 레이어로 바뀌는 오버레이 래퍼, 용도별 키보드 기본값을 가진 공용 입력, playground 모바일 셀 — 를 미리 깐다. **데스크톱은 절대 불변**(모바일 분기 안에서만). 상세는 **`references/05-mobile-native-ux.md`** (원본 권위: `kai-mobile-native` SKILL.md §1 요구사항(키보드·스크롤·데스크톱 불변 포함)·§4 패턴 표·§5 금지 목록).
 
 ---
 
@@ -92,6 +97,15 @@ grep -c '"@spartan-ng/'    {TARGET}/package.json   # >0 → spartan 후보
    ② Tailwind + PrimeNG — 설명에 "⚠️ 유료 라이선스 전환" 명시
    감지 결과만으로 추정해 진행하지 않는다. **질문에서 선택됨 = 그 스택의 미설치 패키지 설치 승인**으로 간주하고, 확정 모드에서 빠진 패키지(예: Tailwind-only 타겟이면 `primeng` 또는 `@spartan-ng/*` 계열, Tailwind 자체가 없으면 `tailwindcss`)를 해당 모드의 설치 절차로 설치한다 (설치 내역은 Step 8 보고에 명시).
    > PrimeNG를 추천 기본값으로 두지 않는 이유: 유료 전환. 신규 프로젝트는 spartan 우선이 정책이다 (기존 PrimeNG 프로젝트는 규칙 2로 기존 스택 유지).
+
+**뒤로가기 층 장치 확인 (핵심 원칙 8 — 모드 확정과 함께):**
+```bash
+grep -rlE "LayerAwareLocationStrategy|bindBackLayer|backButton\.subscribe|ionBackButton|swipeBackEnabled|pushState\(" {TARGET}/src 2>/dev/null | head -5
+grep -q '"@capacitor/app"' {TARGET}/package.json && echo "capacitor-app: 있음"   # ionic 네이티브 백 전제
+```
+- 적중 있음 → **적중 코드를 열어 판정한다** (grep 적중 ≠ 장치 — `backButton.subscribe`는 앱 종료·페이지 뒤로 처리일 수 있다): 겹침을 맨 위 한 겹씩 닫고(B1·B2) 브라우저 history도 다루면 `existing`(재발명 금지, Step 6에서 래퍼가 쓰는지만 확인). 한쪽 계열만 있으면 빠진 계열을 `port` 대상으로.
+- 장치 없음(또는 부분) → 라우팅·오버레이 인프라를 건드리므로 **승인 질문 1개**를 묻는다. primeng·spartan은 모드 질문과 **같은 AskUserQuestion 호출에 묶고**, **ionic도 이 질문은 한다** (결정 규칙 1의 "질문 없음"은 *모드 선택*에 한한 것 — 인프라 승인은 별개 결정): ① **이식 (Recommended)** — spartan·primeng = `back-layers-impl/` production 5개 이식 + 래퍼 자동 적용 / ionic = 04 문서 4-ION(전역 설정 2개·백 우선순위 사다리·탭 루트 `decideBack`·모서리 잠금) 이식 ② 보류 — 래퍼에 `backLayer` 입력 자리만 두고 Step 8 보고에 "뒤로가기 층 미적용" 명시. `BACK_LAYERS=port|existing|skip` 으로 기록.
+- ionic인데 `@capacitor/app` 부재 → 네이티브 하드웨어 백이 Ionic에 전달되지 않는다. 설치는 하지 않고(네이티브 플러그인 — 사용자 몫) Step 8 보고에 명시.
 
 - `MODE=primeng` (기본) → 아래 스택 검증·보조 패키지 설치 그대로 진행.
 - `MODE=spartan` → **§spartan 모드 치환표를 따른다**: PrimeNG 관련 검증·보조 3종 설치·정렬 트릭(핵심 원칙 2·3·4·cssLayer)을 적용하지 않는다.
@@ -857,7 +871,13 @@ Step 2에서 추출한 컴포넌트 목록을 기반으로 실제 HTML/TS를 작
 4. **다크/라이트 토글** — playground 상단 sticky 헤더에 필수. 모든 셀을 양 모드에서 확인.
 5. **@defer** — 무거운 섹션(data/overlay/charts 등)은 `@defer (on viewport)`로 감싼다.
 6. **REGISTRY 인벤토리** — 타겟에 공유 컴포넌트가 있으면 `src/app/shared/ui/REGISTRY.md`(selector·API 시그니처·pg:// 원천 표)를 생성/갱신한다.
-7. **ID 유니크 검사** (완료 전 필수):
+7. **오버레이 래퍼 + 뒤로가기 층 + 모바일 표현** (핵심 원칙 8·9 — 착수 전 `references/04-back-navigation-layers.md`·`05-mobile-native-ux.md` Read):
+   - **spartan·primeng**: 오버레이 래퍼(`app-dialog`·`app-drawer`·`app-sheet`, 플레이북 §2)는 `BACK_LAYERS=port|existing`이면 **`bindBackLayer` 자동 적용**(입력 `backLayer: 'auto'|'off'`, 잠금·leave 즉시 닫힘 포함). `port`면 `back-layers-impl/`의 **production 5개만** `src/app/core/overlay/`로 이식(state 키 접두사 개명)하고 `app.config.ts` 배선(04 문서 §3)까지 한다. `back-layers.spec.ts`는 복사하지 말고 타겟 래퍼로 **재작성**(churchon 전용 import). 확인창 서비스·라이트박스·터치 팝오버도 04 문서 §3 규칙대로
+   - **ionic**: 04 문서 4-ION — 네이티브는 `references/ionic-back-impl/`(주원성경), 웹 배포가 있으면 I-8(`back-layers-impl/` 코어 + `overlay.service.ts` 어댑터, `Capacitor.isNativePlatform()`이면 무장 안 함): **전체 화면 다이얼로그는 라우트 페이지 템플릿**(모달 금지 — 그래야 밀어서 뒤로·하드웨어 백), 바텀 시트·확인창·팝오버만 모달 래퍼 / `swipeBackEnabled: true` + `navAnimation: iosTransitionAnimation` / 하드웨어 백 사다리(커스텀 겹침 101 열 때 등록·닫힐 때 해제 · Ionic 오버레이 100 기본 · 화면 안 임시 모드 50 `ionBackButton` register · 탭 루트 10 `decideBack` · NavController 0) / 모서리 50px 세로 스크롤 잠금. 브라우저 뒤로는 I-8(ChurchOn 코어 재사용 + Ionic 어댑터, 웹에서만 무장)
+   - 래퍼의 **폰 표현**: `app-dialog`는 `mobile="sheet"|"fullscreen"`, `app-drawer`는 전체 화면 흐름 안 레이어(문서 스크롤·sticky 머리), 하단 확정 바·목록 행·칩 줄·FAB — 05 문서 §2. 데스크톱 경로 DOM·모양 불변
+   - 공용 입력 부품에 용도별 키보드 기본값(05 문서 §4)
+   - 셀: `pg://overlays/back-layers`(드로워 위 확인창 — B1·B2·B3 수동 확인 캡션) + 각 오버레이·목록·폼 셀에 375px 미리보기 토글, 데스크톱↔모바일 표현 쌍은 `pg://mobile/{슬러그}`
+8. **ID 유니크 검사** (완료 전 필수):
    ```bash
    grep -rho 'pg://[a-z-]*/[a-z0-9-]*' {TARGET}/src/app/pages/playground | sort | uniq -d
    # 출력 없어야 통과
@@ -930,6 +950,21 @@ Step 2에서 추출한 컴포넌트 목록을 기반으로 실제 HTML/TS를 작
 3. 신규 컴포넌트는 사용자 승인 후 생성
 4. Playground 자동 갱신(상시) — 새 컴포넌트/패턴/화면 = 데모 셀+`pg://` 칩(+REGISTRY 행) 추가까지가 한 작업. 누락 = 미완성
 
+### 겹침·뒤로가기
+- 겹침은 래퍼(app-dialog·app-drawer·app-sheet)로만 연다 — 뒤로가기(안드로이드 백·브라우저 뒤로·iOS 스와이프) = 맨 위 한 겹 닫기가 자동
+- raw 오버레이를 새로 만들면 `bindBackLayer` 필수, 래퍼 위에 손으로 겹치기 금지
+- 뒤로가기 닫힘 = ESC·바깥과 같은 "우발적 닫힘"(입력 보존), X·취소만 "명시적 닫힘"
+- ⚠️ 뒤로가기 층 미적용 — 도입 시 kai-design-sync `references/04-back-navigation-layers.md`
+```
+> ⚠️ 위 블록의 마지막 줄("⚠️ 뒤로가기 층 미적용")은 **`BACK_LAYERS=skip`일 때만** 넣고, `port|existing`이면 그 줄을 빼고 쓴다. ionic 모드면 "raw 오버레이 … `bindBackLayer`" 줄을 "커스텀 겹침은 `subscribeWithPriority(101)` 등록·해제 + `overlay.service.ts` 경유"로 바꿔 쓴다.
+```markdown
+
+### 모바일
+- 모바일 화면 작업은 `/kai-mobile-native` — 토대는 이 디자인 시스템의 모바일 토큰·래퍼·공용 입력을 쓴다
+- 데스크톱 절대 불변 — 모바일 표현은 모바일 분기(`max-lg:`·폰 폭 신호) 안에서만
+- 폼·긴 정보 겹침은 폰에서 가운데 다이얼로그 금지 → 바텀 시트 / 전체 화면 흐름 안 레이어
+- 모바일 스크롤은 문서 스크롤 하나(전체 화면 레이어 포함 — ionic 모드는 이 줄 대신 "스크롤은 ion-content 위임") · 주 행동은 FAB·하단 확정 바 · 터치 44 · 입력 16px
+
 ### 폰트
 {폰트 정보 — CDN URL 포함}
 <!-- KAI-DESIGN-RULES:END -->
@@ -959,6 +994,11 @@ Step 2에서 추출한 컴포넌트 목록을 기반으로 실제 HTML/TS를 작
 
 📦 설치된 보조 패키지:
   {Step 0에서 설치했으면 목록 + package.json 변경 고지 | 없으면 "없음 (모두 기존재)"}
+
+↩️ 뒤로가기 층: {이식함(core/overlay/ + app.config 배선) | 기존 장치 사용 | ⚠️ 보류 — 미적용}
+   실측: B1 한 겹 닫힘 {✅|❌|미검증} · B2 맨 위만 {…} · B3 헛 뒤로 0 {…} · B5 화면 이동 시 닫힘 {…}
+📱 모바일 토대: 모바일 토큰 {N}개 · 래퍼 폰 표현 {시트/전체화면 레이어} · 입력 키보드 기본값 {N}종
+   1440px 데스크톱 박스 수치 불변 {✅|❌}
 
 🔤 폰트 주의:
   {외부 폰트가 있으면} → 라이선스 확인 필요 [!]
@@ -1141,6 +1181,7 @@ Step 1 추출 토큰(레퍼런스가 claude 디자인 export면 `_ds/*/tokens/*.
 - **safe-area 적용 범위**: 고정 헤더/풋터 외에 `fullscreen` ion-content·모달/시트·FAB(fixed slot)·가로모드 좌우 노치도 대상이다 — 기본 `ion-header+content+footer` 구조를 벗어나는 화면마다 개별 확인.
 - **접근성 최소선**: OS 글꼴 최대 배율에서 잘림·조작 불가 없음(픽셀 동일 기준은 기본 배율에만 적용), 애니메이션은 `@media (prefers-reduced-motion: reduce)` 존중.
 - **픽셀 동일의 한계 명시**: OS별 글꼴 래스터라이징 차이로 "완전 동일 픽셀"은 불가 — 목표는 **동일 viewport 기준 시각적 회귀 없음**으로 정의하고 design-rules.md에 그리 기록한다.
+- **뒤로가기·밀어서 뒤로** (핵심 원칙 8 · 04 문서 4-ION — 주원성경 실물): ① 전면 화면은 **라우트**(모달 금지 — 모달은 스와이프·하드웨어 백 없는 섬) ② `swipeBackEnabled: true`(기본값이 `mode==='ios'` — `mode:'md'` 통일이면 전부 꺼져 있다) + `navAnimation: iosTransitionAnimation`(md 전환의 세로 흔들림 제거, mode 정책과 무관) ③ 하드웨어 백 우선순위 사다리 101/100/99/50/10/0(**`@capacitor/app` 전제**) ④ 탭 루트: 다른 탭→홈 탭→"한 번 더" 토스트→`App.minimizeApp()`(연타 600ms 흘려보내기) ⑤ 모서리 50px 터치의 세로 스크롤 잠금(iOS WKWebView). 브라우저 뒤로는 I-8 — ChurchOn 코어(`back-layers-impl/`)를 재사용하고 래퍼 배선 대신 `overlay.service.ts`의 `present()`→`layers.open()` / `onDidDismiss()`→`layers.dismiss()` 어댑터(뒤로 닫힘 role `'back'`, 웹에서만 무장). 05 문서의 "문서 스크롤 하나" 규칙은 Ionic에 적용하지 않는다(ion-content 위임 우선).
 - **검증 3종 세트**: Step 8 완료 전 ① 데스크탑 브라우저 ② 모바일 뷰포트(devtools 에뮬레이션) ③ 가능하면 실기기/시뮬레이터(`npx cap run` — 에뮬레이션은 네이티브 WebView를 대체하지 못함)에서 playground를 확인하고, 불가한 항목은 보고서에 **미검증으로 명시**한다.
 
 ### 5-I-b. 공유 시각 계층 — `src/theme/components.scss`
@@ -1184,6 +1225,12 @@ Step 6 절차(단일 스크롤·sections/·칩·전수 진열·REGISTRY·다크/
 - ❌ **데모 셀에서 [Tailwind]·[PrimeNG] 중 한쪽 블록 생략** — 비교가 목적. 기술적 불가 시에만 "(단일 구현 — 사유)" 캡션으로 예외
 - ❌ **인벤토리 컴포넌트 유닛을 빈도 이유로 playground에서 제외** — 전수 진열, 저빈도는 표시만
 - ❌ **`references/shared-ui-playbook.md` 미참조로 칩·REGISTRY·오버레이 래퍼 방식 재발명** — 플레이북이 복제 기준
+- ❌ **뒤로가기를 무시하는 오버레이 래퍼** — 래퍼가 뒤로가기 층을 소유한다(핵심 원칙 8). 보류(`BACK_LAYERS=skip`)는 사용자 선택일 때만, 보고서에 명시
+- ❌ **타겟에 이미 있는 뒤로가기 장치를 두고 재이식**, 또는 래퍼 위에 `bindBackLayer`를 손으로 겹치기 — 층이 둘 → 뒤로 1회 오동작
+- ❌ **`withRouterConfig({canceledNavigationResolution:'computed'})`** — 뒤로가기 관문의 칸 번호와 충돌
+- ❌ **뒤로가기 층 이식을 묻지 않고 진행** — `LocationStrategy` 교체는 라우팅 인프라 변경이다(Step 0 승인 질문)
+- ❌ **모바일 작업이 데스크톱을 바꿈** — 모바일 토큰·래퍼 폰 표현은 모바일 분기 안에서만. 데스크톱 변수(`--field-h` 등) 값 변경 금지 (핵심 원칙 9)
+- ❌ **폰에서 폼·긴 정보를 가운데 다이얼로그로** / **전체 화면 레이어를 `fixed` + 안쪽 스크롤로** — 시트·흐름 안 레이어로 (Ionic 모드는 ion-content 위임이 우선)
 
 **spartan 모드 (MODE=spartan) 전용 Red Lines:**
 - ❌ **PrimeNG 혼입** — 한 앱에 두 UI 컴포넌트 프레임워크 금지 (오버레이·포커스·번들 중복)
