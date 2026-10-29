@@ -189,6 +189,7 @@ bash /Volumes/KAIFACUN/Projects/Skills/showcase/install.sh
 | 스킬 | 명령 | 역할 |
 |---|---|---|
 | kai-design-sync | `/kai-design-sync <레퍼런스> [<타겟>]` | 디자인 추출 → 토큰 적용 → Playground 생성 → 규칙 문서화 |
+| kai-design-migration | `/kai-design-migration <레퍼런스> [<타겟>] [--plan-only\|--only=\|--resume]` | **기존 앱** 디자인 전면 교체 — 전수 조사 → 기능 계약 → 매핑 → design-sync 위임 → 웨이브 이주 → 옛 스타일 제거 (기능·URL 보존) |
 
 **핵심 설계 원칙 (수정 시 반드시 유지):**
 
@@ -206,6 +207,7 @@ bash /Volumes/KAIFACUN/Projects/Skills/showcase/install.sh
 12. **모드별 보완 문서 (references/00~03)** — 규칙 문서 산출·검증 체크리스트 작성 시 `references/00-common-design-system-rules.md`(공통) + 실행 모드 문서 1부(`01-ionic` / `02-tailwind-primeng` / `03-tailwind-spartan`)를 참고. 보완재이므로 **스킬 규정과 충돌 시 스킬 규정 우선**
 13. **뒤로가기 = 맨 위 겹침 한 겹 닫기 (전 모드 공통 · 래퍼 소유)** — 안드로이드 백·브라우저 뒤로·iOS 스와이프(=`popstate`)로 시트·드로워·다이얼로그·확인창·라이트박스가 한 겹씩 닫힌다. 화면이 아니라 오버레이 래퍼가 `bindBackLayer`로 자동 소유. 규약·계약 B1~B10은 `references/04-back-navigation-layers.md`, 이식용 구현은 `references/back-layers-impl/`(churchon-console `core/overlay/` 사본 — 갱신은 원본에서 다시 복사). 장치가 없으면 Step 0에서 **이식 승인 질문**(LocationStrategy 교체 = 라우팅 인프라), 있으면 재발명 금지. 신호는 두 계열 — 브라우저 안 = `popstate`, Capacitor 안드로이드 물리 백 = Ionic `ionBackButton`(popstate 아님). Ionic은 04 문서 4-ION — 네이티브 = **주원성경(JWBible `ahaja-bible-mobile`) 실물** `references/ionic-back-impl/`: 전면 화면은 라우트(모달 금지 — 밀어서 뒤로·하드웨어 백의 전제) · `swipeBackEnabled:true`+`navAnimation:iosTransitionAnimation` · 하드웨어 백 우선순위 사다리 101/100/99/50/10/0(`@capacitor/app` 전제) · 탭 루트 `decideBack`(홈 탭→"한 번 더"→`minimizeApp`) · 모서리 50px 세로 스크롤 잠금. 브라우저 뒤로는 **ChurchOn 코어 재사용**(Ionic Angular는 popstate를 직접 안 듣고 Router 이벤트로만 방향 판정 — 관문이 라우터 앞에서 삼키므로 충돌 없음) + `overlay.service.ts` 어댑터(`present`→`layers.open`, `onDidDismiss`→`layers.dismiss`, 뒤로 닫힘 role `'back'` — Ionic ESC·하드웨어 백은 `'backdrop'`), 웹에서만 무장. 조합은 첫 적용 시 실측. 이식은 production 5개만 — `back-layers.spec.ts`는 churchon 전용 import라 재작성 템플릿. grep 적중만으로 `existing` 판정 금지(코드 열어 B1·B2 확인)
 14. **모바일 네이티브 UX 토대 (전 모드 공통)** — 화면 재설계는 전역 `/kai-mobile-native`의 몫, design-sync는 토대(모바일 분기 전용 토큰·폰에서 시트/전체 화면 흐름 안 레이어로 바뀌는 래퍼·용도별 키보드 기본값 공용 입력·playground 375px 셀)를 깐다. **데스크톱 절대 불변**. `references/05-mobile-native-ux.md` (원본 권위: kai-mobile-native SKILL.md)
+15. **kai-design-migration = 기존 앱 판 (위임 + 기능 보존)** — 디자인 시스템은 직접 만들지 않고 kai-design-sync Step 0~7에 위임하되 덮어쓰기 표(O1~O7)만 둔다. 주요 덮어쓰기: 기존 라이브러리 유지가 기본(교체는 질문으로) · 인벤토리는 P1 전수 조사로 대체 · 4-C "기존 보존"을 뒤집어 `_legacy.css`로 격리 · 옛 변수→새 토큰 별칭 층. 누락 탐지 안전망은 `assets/ui-contract.py`이다. 이벤트·폼·라우트·상태·a11y·조건/반복·슬롯·i18n·testid·HostListener·코드 내비게이션을 **파일별 등장 개수**로 대조하며, 다른 파일로 옮겨 상쇄되지 않은 감소 = LOST이다. 장부 승인은 `LOST-OK: kind value @ 파일 xN`으로 **그 파일, 그 개수**만 덮는다. 새 파싱 경고도 실패로 본다. 이 대조는 "증명"이 아니라 안전망의 한 층이며 라우트 계약·빌드·테스트(파일 수 감소·skip 증가 금지)·SSR 관문과 함께 쓴다. SCSS `$변수`는 별칭 대상이 아니고(Sass 함수 사용처는 빌드가 깨짐), 별칭 층은 CSS custom property에만 쓴다. `_legacy`에는 새 토큰과 같은 이름을 두지 않는다. 계약은 디자인 시스템 손대기 **전**에 뜬다. 라우트·URL·서비스 로직은 불변이며, 레퍼런스에 없는 행동도 남긴다. 작업은 깨끗한 트리에서 시작해 전용 브랜치 + `design-migration-base` 태그로 하고, 웨이브마다 커밋하며 push는 금지. 화면 웨이브 워커는 파일이 겹치지 않게 최대 3개. 별칭 층의 보장은 "빌드·동작"까지다(중간 시각 완벽은 약속하지 않음). 정밀 점검은 `/kai-design-check`에 인계
 
 ---
 

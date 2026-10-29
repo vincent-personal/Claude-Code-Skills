@@ -80,6 +80,26 @@ bash /Volumes/KAIFACUN/Projects/Skills/meeting-to-spec/install.sh
 
 ---
 
+### design-sync  🎨
+
+레퍼런스 디자인으로 Angular 앱의 디자인 시스템을 만든다. **시점에 따라 두 스킬**로 나뉜다.
+
+| 스킬 | 명령 | 언제 | 역할 |
+|---|---|---|---|
+| kai-design-sync | `/kai-design-sync <레퍼런스> [<타겟>]` | 프로젝트 **초기** (빈 앱) | 토큰 추출 → 테마(spartan·PrimeNG·Ionic) → Playground → 규칙 문서화 |
+| kai-design-migration | `/kai-design-migration <레퍼런스> [<타겟>]` | **이미 구현된 앱**의 디자인 전면 교체 | 전수 조사 → 기능 계약 스냅숏 → 매핑 → design-sync 위임 → 웨이브 이주(계약 diff·빌드·커밋) → 옛 스타일 제거 |
+
+kai-design-migration의 핵심은 **기능 보존**이다. `assets/ui-contract.py`가 바꾸기 전후 템플릿의 행동 표식을
+**파일별 개수**로 대조한다. 대상은 이벤트·폼·라우트·상태·접근성·조건/반복·슬롯·i18n·`data-testid`·HostListener·코드 내비게이션이다.
+사라진 표식은 복구하거나, 파일과 개수를 지정해 사유를 장부에 적어야 웨이브가 통과된다.
+이 대조는 누락 탐지 안전망의 한 층이며, 라우트 계약·빌드·테스트 관문과 함께 쓴다.
+라우트·URL·서비스 로직은 건드리지 않는다. 작업은 전용 브랜치에서 하며, 웨이브마다 커밋하고 push는 하지 않는다.
+
+설치:
+```bash
+bash /Volumes/KAIFACUN/Projects/Skills/design-sync/install.sh
+```
+
 ### design-check
 
 이미 만들어진 프론트엔드의 **화면 전부를 계측**해 디자인 결함을 찾아 순서대로 고친다.

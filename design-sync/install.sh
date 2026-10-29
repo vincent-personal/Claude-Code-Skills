@@ -12,7 +12,7 @@ echo "소스: $SKILLS_DIR"
 echo "스킬 대상: $TARGET_SKILLS_DIR"
 echo ""
 
-for skill in kai-design-sync; do
+for skill in kai-design-sync kai-design-migration; do
   TARGET_FILE="$TARGET_SKILLS_DIR/$skill/SKILL.md"
 
   if [ -e "$TARGET_FILE" ] && [ ! -L "$TARGET_FILE" ]; then
@@ -30,6 +30,12 @@ for skill in kai-design-sync; do
     ln -sfn "$SKILLS_DIR/$skill/references" "$TARGET_SKILLS_DIR/$skill/references"
     echo "✓ 참조 $skill/references → $TARGET_SKILLS_DIR/$skill/references"
   fi
+
+  # 스크립트 디렉터리 (kai-design-migration 의 ui-contract.py 등)
+  if [ -d "$SKILLS_DIR/$skill/assets" ]; then
+    ln -sfn "$SKILLS_DIR/$skill/assets" "$TARGET_SKILLS_DIR/$skill/assets"
+    echo "✓ 자산 $skill/assets → $TARGET_SKILLS_DIR/$skill/assets"
+  fi
 done
 
 echo ""
@@ -41,3 +47,4 @@ echo ""
 echo "예시:"
 echo "  /kai-design-sync /path/to/reference.html"
 echo "  /kai-design-sync /path/to/ref-project /path/to/target-project"
+echo "  /kai-design-migration /path/to/new-reference   # 기존 앱 디자인 전면 교체 (기능 보존)"
