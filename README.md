@@ -143,6 +143,20 @@ bash /Volumes/KAIFACUN/Projects/Skills/design-check/install.sh
 bash /Volumes/KAIFACUN/Projects/Skills/mobile-native/install.sh
 ```
 
+### user-scenario
+
+화면을 "버튼이 동작하나"가 아니라 **실제 사용자가 자기 일을 끝까지 끝낼 수 있나**로 검수한다.
+사용자가 지적하기 전에 설계 공백·흐름 결함을 먼저 찾는 것이 합격 기준이다.
+
+| 스킬 | 명령 | 역할 |
+|---|---|---|
+| kai-user-scenario | `/kai-user-scenario {기능·화면}` | 역할·일 정의 → 실제 규모 데이터 → Side X 로 여정 직접 수행 → 14관점 시나리오 → 엄격 판정(기대값 없는 PASS 금지) → 수정·재수행 → 보고 전 물음 |
+
+설치:
+```bash
+bash /Volumes/KAIFACUN/Projects/Skills/user-scenario/install.sh
+```
+
 ### database  🗄️ *(도메인 그룹)*
 
 **데이터베이스 도메인**의 스킬을 모으는 그룹. 앞으로 백업·복제·튜닝 등이 여기 붙는다.

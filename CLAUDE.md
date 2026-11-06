@@ -374,6 +374,12 @@ VERIDA 앱 브라우저 검증을 **세 경로로 명시적으로 분리**한다
 
 ---
 
+### user-scenario  🧭
+
+`kai-user-scenario` — 기능 목록이 아니라 사용자의 **일**을 실제 분량으로 끝까지 해 보고, 14관점(결정 근거·반복·화면 사이 이동·입구 순서·고치기·중단·실패·거짓 정상·규모·역할·동시성·기기·끝까지·첫 사용자)으로 검수한다. 기대값 없는 PASS 금지·SKIP 분리. 사용자가 새로 지적한 유형은 §0·§2 에 추가한다.
+
+설치: `bash {repo}/user-scenario/install.sh` → `~/.claude/skills/kai-user-scenario/SKILL.md` 링크.
+
 ## 작업 시 준수 규칙
 
 ### 1. 스킬 수정 시
