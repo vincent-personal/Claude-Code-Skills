@@ -9,11 +9,19 @@ Claude Code 세션들의 이름·폴더·최종 기록 시각을 모아 출력�
   - 매 레코드에 "cwd":"/실/제/경/로" 필드가 있다 → 폴더명 인코딩 역산 불필요
   - 세션 이름: {"type":"custom-title","customTitle":...} (사용자 /rename),
     없으면 {"type":"agent-name","agentName":...}
-  - ListAgents 의 [ref] 는 디스크 어디에도 없다 → ref 대응은 스킬(LLM)이
-    브로드캐스트 ACK 로 확정한다. 이 스크립트는 후보만 내놓는다.
+  - ListAgents 의 [ref] 는 디스크 어디에도 없다.
+
+실측 근거 (2026-11-06 추가 — 이것이 정본):
+  - 살아 있는 세션마다 ~/.claude/sessions/{pid}.json 이 있다:
+    {"pid","sessionId","cwd","name","kind","status","messagingSocketPath":"/tmp/cc-socks/{pid}.sock",...}
+  - SendMessage 의 to 에 "uds:{messagingSocketPath}" 를 주면 그 세션 하나로 정확히 간다
+    (받은 메시지의 from= 이 바로 이 형식이다).
+  → 이름·ref 추측 없이 "작업 폴더가 W 안인 살아 있는 세션"만 정확히 골라 주소까지 얻는다.
+    다른 프로젝트의 동명 세션은 후보에도 오르지 않는다.
 
 사용:
-  session-net.py --workspace /path/to/ws [--days 7] [--json]
+  session-net.py --workspace /path/to/ws            # 살아 있는 세션(정본) + 최근 기록
+  session-net.py --workspace /path/to/ws --json
 """
 
 import argparse
@@ -130,57 +138,82 @@ def scan(workspace, days):
     return out
 
 
-def scan_names(names, days):
-    """머신 전체에서 주어진 이름들의 세션을 cwd 불문 수집 — 동명 ref 소거법의 재료.
-    같은 (이름, cwd) 는 최신 하나만 남긴다 (cwd 별로는 모두 남긴다 — 소거가 목적이므로)."""
-    want = set(names)
-    best = {}
-    for path, sid, cwd, start, mtime in iter_sessions(days):
-        nm = session_name(path)
-        if nm not in want:
+SESS_DIR = os.path.expanduser('~/.claude/sessions')
+
+
+def pid_alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def live(workspace):
+    """살아 있는 세션 레지스트리(~/.claude/sessions/*.json)에서 cwd 가 workspace(또는 그 아래)인 것만.
+    다른 워크스페이스 세션은 이름이 같아도 아예 돌려주지 않는다 — 주소는 uds 소켓."""
+    ws = os.path.realpath(workspace)
+    out = []
+    if not os.path.isdir(SESS_DIR):
+        return out
+    for fn in os.listdir(SESS_DIR):
+        if not fn.endswith('.json'):
             continue
-        key = (nm, os.path.realpath(cwd))
-        if key not in best or mtime > best[key]['mtime']:
-            best[key] = {'name': nm, 'cwd': cwd, 'id': sid, 'start': start, 'mtime': mtime}
-    return sorted(best.values(), key=lambda r: (r['name'], -r['mtime']))
+        try:
+            d = json.load(open(os.path.join(SESS_DIR, fn), encoding='utf-8'))
+        except (OSError, json.JSONDecodeError):
+            continue
+        cwd = d.get('cwd') or ''
+        rcwd = os.path.realpath(cwd) if cwd else ''
+        if not rcwd or (rcwd != ws and not rcwd.startswith(ws + os.sep)):
+            continue
+        if not pid_alive(d.get('pid')):
+            continue  # 남은 파일(죽은 프로세스)
+        sock = d.get('messagingSocketPath')
+        if not sock or not os.path.exists(sock):
+            continue  # 메시지를 받을 수 없는 세션
+        out.append({'name': d.get('name'), 'pid': d.get('pid'), 'cwd': cwd, 'kind': d.get('kind'),
+                    'status': d.get('status'), 'sessionId': d.get('sessionId'),
+                    'address': f'uds:{sock}'})
+    return sorted(out, key=lambda r: (r['name'] or '', r['pid']))
 
 
 def main():
-    ap = argparse.ArgumentParser(description='워크스페이스 안 Claude Code 세션 후보 수집 (읽기 전용)')
+    ap = argparse.ArgumentParser(description='워크스페이스 안 Claude Code 세션 수집 (읽기 전용)')
     ap.add_argument('--workspace', default=os.getcwd(), help='워크스페이스 루트 (기본: 현재 폴더)')
-    ap.add_argument('--days', type=int, default=7, help='최근 N일 기록만 (기본 7)')
-    ap.add_argument('--names', help='쉼표로 구분한 세션 이름들 — 머신 전체에서 그 이름의 세션을 cwd 불문 나열(동명 ref 소거용)')
+    ap.add_argument('--days', type=int, default=7, help='기록 스캔: 최근 N일 (기본 7)')
     ap.add_argument('--json', action='store_true', help='JSON 으로 출력')
     args = ap.parse_args()
+    ws = os.path.realpath(args.workspace)
 
-    if args.names:
-        rows = scan_names([n.strip() for n in args.names.split(',') if n.strip()], args.days)
-        if args.json:
-            print(json.dumps(rows, ensure_ascii=False, indent=1))
-            return 0
-        print(f"# 머신 전체 동명 세션 (최근 {args.days}일) — ListAgents 'started' 와 시작 시각을 대조해 소거하라")
-        for r in rows:
-            st = (r['start'] or '?')[:16]
-            print(f"  {r['name']:<16} 시작 {st}  {r['cwd']}")
-        return 0
-
-    rows = scan(args.workspace, args.days)
+    lv = live(ws)
+    rec = scan(ws, args.days)
+    live_names = {r['name'] for r in lv}
+    asleep = [r for r in rec if r['name'] and r['name'] not in live_names]
     if args.json:
-        print(json.dumps(rows, ensure_ascii=False, indent=1))
+        print(json.dumps({'workspace': ws, 'live': lv, 'asleep': asleep}, ensure_ascii=False, indent=1))
         return 0
 
-    print(f"# 워크스페이스: {os.path.realpath(args.workspace)}  (최근 {args.days}일)")
-    if not rows:
-        print('  (세션 기록 없음)')
-        return 0
-    for r in rows:
-        ts = datetime.fromtimestamp(r['mtime']).strftime('%m-%d %H:%M')
+    print(f"# 워크스페이스: {ws}")
+    print("# [살아 있음 — 정본] 주소(address)를 SendMessage 의 to 에 그대로 쓴다. 이 목록 밖으로는 보내지 않는다.")
+    if not lv:
+        print('  (없음)')
+    names = {}
+    for r in lv:
+        names[r['name']] = names.get(r['name'], 0) + 1
+    for r in lv:
         nm = r['name'] or '(이름없음)'
-        st = (r['start'] or '?')[:16]
-        mark = f"  ⚠동명기록 {r['dup']}개(최신만 표시)" if r.get('dup', 1) > 1 else ''
-        print(f"  {ts}  {nm:<20} 시작 {st}  {r['id'][:12]}  {r['cwd']}{mark}")
-    print(f"# 합계 {len(rows)}개 — 이름 없는 세션은 SendMessage 주소가 없어 명부에서 빠진다")
-    print("# ⚠동명 표시가 있으면 이름 구분(예: 검증-콘솔/검증-API)을 권한다 — 이름이 곧 주소다")
+        mark = '  ⚠같은 워크스페이스 안 동명' if names[r['name']] > 1 else ''
+        print(f"  {nm:<16} {r['address']:<28} {r['status'] or '':<6} {r['cwd']}{mark}")
+    print(f"# [기록만 — 미접속] 최근 {args.days}일 기록이 있으나 지금 살아 있지 않은 세션 (보내지 않는다)")
+    if not asleep:
+        print('  (없음)')
+    for r in asleep:
+        ts = datetime.fromtimestamp(r['mtime']).strftime('%m-%d %H:%M')
+        print(f"  {r['name']:<16} 마지막 기록 {ts}  {r['cwd']}")
+    unnamed = sum(1 for r in lv if not r['name'])
+    if unnamed:
+        print(f"# 이름 없는 살아 있는 세션 {unnamed}개 — 이름을 붙이고 재실행하면 명부에 오른다")
     return 0
 
 

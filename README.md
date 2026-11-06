@@ -266,18 +266,18 @@ bash {이 repo}/kai-peer-session/install.sh
 
 | 스킬 | 명령 | 역할 |
 |---|---|---|
-| kai-session-net | `/kai-session-net [워크스페이스경로]` | 세션 스캔(jsonl `cwd` 실측) → ListAgents 교집합 → 브로드캐스트(자가확인+ACK) → CLAUDE.md 명부 블록 기록. 재실행 = 갱신 |
+| kai-session-net | `/kai-session-net [워크스페이스경로]` | 살아 있는 세션 레지스트리(`~/.claude/sessions/*.json`)에서 W 안 세션만 → uds 소켓 주소로 브로드캐스트(자가확인+ACK) → CLAUDE.md 명부 블록 기록. 재실행 = 갱신 |
 
 설치:
 ```bash
 bash {이 repo}/session-net/install.sh
 ```
 
-- ListAgents 의 `[ref]` 는 작업 폴더를 알려 주지 않고, 디스크에도 없으며, 재시작마다 바뀐다 —
-  ref 는 힌트일 뿐이고, 안전은 **모든 세션 간 송신에 항상 붙는 자가확인 머리말**
-  ("폴더가 W 밖이면 무시하고 회신 금지")에서 나온다. ACK 회신은 그 시점의 확인 기록.
-- 세션 소속 판정은 세션 기록(`~/.claude/projects/*/*.jsonl`)의 `cwd` 필드 실측 — 프로젝트 폴더명
-  인코딩(`/`→`-`)은 손실이 있어 역산하지 않는다.
+- 주소·소속의 정본은 살아 있는 세션 레지스트리 `~/.claude/sessions/{pid}.json`(name·cwd·소켓)이다.
+  W 안 세션만 골라 `uds:/tmp/cc-socks/{pid}.sock` 으로 보낸다 — 다른 프로젝트의 동명 세션은 후보에도
+  오르지 않는다. ListAgents 이름·ref 로는 보내지 않는다(폴더를 안 보여 줘 오배송 사고가 있었다).
+- 자가확인 머리말("폴더가 W 밖이면 무시하고 회신 금지")은 2차 안전장치로 모든 송신에 붙는다.
+- 미접속(💤) 표시는 세션 기록(`~/.claude/projects/*/*.jsonl`)의 `cwd` 필드 실측으로 한다.
 - 진단: `python3 {이 repo}/session-net/kai-session-net/session-net.py --workspace {W}` (읽기 전용).
 
 ---
