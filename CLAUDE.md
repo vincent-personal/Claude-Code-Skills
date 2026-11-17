@@ -329,6 +329,34 @@ VERIDA 앱 브라우저 검증을 **세 경로로 명시적으로 분리**한다
 
 ---
 
+### seo-boost  🔎
+
+SSR 홈페이지의 **검색·소셜 미리보기·AI 검색 노출을 한 번에 끝까지** 설정한다. 다루는 범위:
+- 페이지별 메타, 진짜 404·noindex
+- JSON-LD @graph(@id 로 기관·대표·글을 하나의 실체로 묶음)
+- 동적 sitemap·RSS, llms.txt·llms-full.txt(출처 머리말)
+- AI 크롤러 전면 개방 robots
+- 서버 렌더 OG 이미지(satori+resvg-wasm, 로고가 들어간 URL별 카드)
+- Google·네이버·Bing/IndexNow 등록(Side X 로 직접)
+- 주간 IndexNow 정기 작업, manifest·아이콘, 한/영 이중언어
+- QC·교차 검증·배포 검증, 사이트 밖 신호(GBP·네이버 플레이스·유튜브) 안내
+
+필요한 값은 묻고 진행한다.
+
+| 스킬 | 명령 | 역할 |
+|---|---|---|
+| kai-seo-boost | `/kai-seo-boost [프로젝트경로]` | 사전 조사 → 질문 → 0~14단계 체크리스트 구현 → 실측 검증 → 등록 → 보고 |
+
+설치:
+```bash
+bash {이 repo}/seo-boost/install.sh
+```
+
+- 원본 실전: KL열린연합교회 랜딩(Angular 21 SSR, 2026-11-17). 구현 예시는 `references/example/`(고유값은 `{{자리표시자}}`).
+- 정직 원칙: 순위는 보장하지 않는다. 숨김 텍스트(클로킹)는 금지한다. llms.txt 효과는 입증되지 않았다. IndexNow 는 구글이 받지 않는다.
+
+---
+
 ### session-link  🔗
 
 세션 기록(`~/.claude/projects/<인코딩>/`)을 워크스페이스 `.claude-sessions/` 로 옮기고 **폴더 링크**를 남긴다.

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ORG_NAME}}</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F4D3A">
+  <link rel="icon" type="image/png" href="/icons/favicon.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+  <!-- ─────────────────────────────────────────────────────────
+       SEO·소셜 기본 메타 — 🔴 자리를 여기(head 최상단)에 미리 잡아 둔다.
+       Angular 의 Meta 서비스는 같은 name/property 가 이미 있으면 **그 자리를 갱신**하고,
+       없으면 head 끝에 덧붙인다. 자리를 잡아 두지 않으면 라우트별 메타가 head 맨 뒤로 가고,
+       응답 앞부분만 읽는 소셜 봇(WhatsApp·카카오 등)이 못 읽는다.
+       값은 SSR 이 라우트마다 덮어쓴다 — 여기 적힌 것은 폴백이다.
+       ───────────────────────────────────────────────────────── -->
+  <meta name="description" content="말레이시아 쿠알라룸푸르 한인교회 {{ORG_NAME}}입니다. 주일예배 오전 9시·11시(세타팍 본당), 새벽기도회 월~금 오전 5시 30분.">
+  <meta name="keywords" content="{{ORG_NAME}}, 열린연합교회, 쿠알라룸푸르 한인교회, 말레이시아 한인교회, KL 한인교회, {{ORG_NAME_EN}}">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="author" content="{{ORG_NAME}}">
+
+  <meta property="og:site_name" content="{{ORG_NAME}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="{{ORG_NAME}} | 말레이시아 쿠알라룸푸르 한인교회">
+  <meta property="og:description" content="말레이시아 쿠알라룸푸르 한인교회 {{ORG_NAME}}입니다. 주일예배 오전 9시·11시(세타팍 본당), 새벽기도회 월~금 오전 5시 30분.">
+  <meta property="og:url" content="https://{{DOMAIN}}">
+  <meta property="og:image" content="https://{{DOMAIN}}/og/page/home.png">
+  <meta property="og:image:secure_url" content="https://{{DOMAIN}}/og/page/home.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ORG_NAME}} — 말레이시아 쿠알라룸푸르 한인교회">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ORG_NAME}} | 말레이시아 쿠알라룸푸르 한인교회">
+  <meta name="twitter:description" content="말레이시아 쿠알라룸푸르 한인교회. 주일예배 오전 9시·11시, 새벽기도회 월~금 오전 5시 30분.">
+  <meta name="twitter:image" content="https://{{DOMAIN}}/og/page/home.png">
+  <meta name="twitter:image:alt" content="{{ORG_NAME}}">
+
+  <link rel="canonical" href="https://{{DOMAIN}}">
+
+  <!-- 검색엔진 소유 확인
+       · 구글 서치콘솔: 도메인 속성(sc-domain:{{DOMAIN}})으로 DNS 확인 완료 — 메타 불필요
+       · 네이버 서치어드바이저: 아래 메타 + public/{{NAVER_VERIFICATION_FILE}}.html (둘 다 지우지 말 것) -->
+  <meta name="naver-site-verification" content="{{NAVER_VERIFICATION_META}}">
+  <link rel="alternate" type="application/rss+xml" title="{{ORG_NAME}} 소식·설교" href="https://{{DOMAIN}}/rss.xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Song+Myung&display=swap" rel="stylesheet">
+
+  <!-- 전역 구조화 데이터 — 웹사이트·교회·담임목사를 @id 로 서로 잇는다.
+       글(소식·설교·앨범)의 JSON-LD 는 이 @id 를 가리킨다(src/app/core/services/site-graph.ts 와 같은 값).
+       🔴 예배 시각을 바꾸면 여기와 예배안내 화면을 함께 고친다. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://{{DOMAIN}}/#website",
+      "name": "{{ORG_NAME}}",
+      "alternateName": "{{ORG_NAME_EN}}",
+      "url": "https://{{DOMAIN}}",
+      "inLanguage": "ko-KR",
+      "publisher": {
+        "@id": "https://{{DOMAIN}}/#church"
+      }
+    },
+    {
+      "@type": "Church",
+      "@id": "https://{{DOMAIN}}/#church",
+      "name": "{{ORG_NAME}}",
+      "alternateName": [
+        "KL 열린연합교회",
+        "쿠알라룸푸르 열린연합교회",
+        "열린연합교회",
+        "{{ORG_NAME_EN}}",
+        "Open Union Church Kuala Lumpur",
+        "말레이시아 한인교회",
+        "쿠알라룸푸르 한인교회",
+        "KL 한인교회"
+      ],
+      "description": "말레이시아 쿠알라룸푸르의 한인교회. 대한예수교장로회(합신) 소속으로 1988년에 세워졌으며, 주일예배 오전 9시·11시, 수요예배, 금요 마중물 예배, 새벽기도회와 다음세대 예배를 드린다.",
+      "url": "https://{{DOMAIN}}",
+      "logo": "https://{{DOMAIN}}/icons/favicon.png",
+      "image": "https://{{DOMAIN}}/og/page/home.png",
+      "foundingDate": "1988-08-01",
+      "telephone": "{{PHONE_INTL}}",
+      "email": "{{EMAIL}}",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Korea School, Taman P Ramlee",
+        "addressLocality": "Kuala Lumpur",
+        "postalCode": "53000",
+        "addressRegion": "Wilayah Persekutuan Kuala Lumpur",
+        "addressCountry": "MY"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": {{LAT}},
+        "longitude": {{LNG}}
+      },
+      "hasMap": "https://www.google.com/maps/dir/?api=1&destination={{LAT}},{{LNG}}",
+      "areaServed": [
+        "Kuala Lumpur",
+        "Selangor",
+        "Malaysia",
+        "Mont Kiara",
+        "Sri Hartamas",
+        "Ampang",
+        "Setapak"
+      ],
+      "knowsLanguage": [
+        "ko",
+        "en"
+      ],
+      "memberOf": {
+        "@type": "Organization",
+        "name": "대한예수교장로회(합신)",
+        "alternateName": "Presbyterian Church in Korea (HapShin)"
+      },
+      "employee": {
+        "@id": "https://{{DOMAIN}}/#pastor"
+      },
+      "sameAs": [
+        "{{YOUTUBE_URL}}",
+        "{{INSTAGRAM_URL}}"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "{{PHONE_INTL}}",
+        "email": "{{EMAIL}}",
+        "availableLanguage": [
+          "ko",
+          "en"
+        ]
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Sunday"
+          ],
+          "opens": "09:00",
+          "closes": "12:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Wednesday"
+          ],
+          "opens": "10:00",
+          "closes": "11:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Friday"
+          ],
+          "opens": "21:00",
+          "closes": "22:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "05:30",
+          "closes": "06:30"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://{{DOMAIN}}/#pastor",
+      "name": "{{LEADER_NAME_SHORT}}",
+      "alternateName": [
+        "{{LEADER_NAME}}",
+        "{{LEADER_NAME_SHORT}} 담임목사"
+      ],
+      "jobTitle": "담임목사",
+      "worksFor": {
+        "@id": "https://{{DOMAIN}}/#church"
+      },
+      "url": "https://{{DOMAIN}}/about"
+    }
+  ]
+}
+  </script>
+
+  <!-- Mux Player — 홈 히어로의 동영상 슬라이드(landing_contents.type='video_id')를 재생한다.
+       DB 에는 Mux playback ID 만 있으므로 일반 <video> 로는 재생되지 않는다. -->
+  <!-- 깨진 사진 폴백: 불러오지 못한 <img> 를 옅은 바탕 + 교회 마크로 바꾼다.
+       하이드레이션 전에 실패한 사진도 잡으려고 Angular 가 아니라 head 에서 가장 먼저 등록한다.
+       error 이벤트는 버블링하지 않으므로 capture 단계로 받는다. 전체보기(.iv-img)는 자체 오류 화면이 있어 뺀다. -->
+  <script>
+    (function () {
+      var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      window.addEventListener('error', function (e) {
+        var img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.hasAttribute('data-no-fallback') || img.classList.contains('iv-img')) return;
+        var src = img.getAttribute('src');
+        if (!src || src === BLANK) return;
+        img.setAttribute('data-failed-src', src);
+        img.classList.add('img-fallback');
+        img.removeAttribute('srcset');
+        img.src = BLANK;
+      }, true);
+      // 같은 요소에 새 주소가 들어와 제대로 뜨면 폴백 표시를 걷는다
+      window.addEventListener('load', function (e) {
+        var img = e.target;
+        if (img && img.tagName === 'IMG' && img.classList.contains('img-fallback') && img.getAttribute('src') !== BLANK) {
+          img.classList.remove('img-fallback');
+          img.removeAttribute('data-failed-src');
+        }
+      }, true);
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@mux/mux-player"></script>
+
+  <!-- Google Tag Manager (구 사이트 승계) -->
+  <script>
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+    var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+    j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-MDJXZ4SP');
+  </script>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P7LB7R69E8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P7LB7R69E8');
+  </script>
+</head>
+<body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MDJXZ4SP" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <app-root></app-root>
+</body>
+</html>

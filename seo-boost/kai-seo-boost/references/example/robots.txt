@@ -1,0 +1,101 @@
+# {{ORG_NAME}} — 모든 검색엔진·AI 크롤러에 전면 개방한다.
+# 공개 교회 홈페이지이므로 숨길 것이 없고, 노출이 많을수록 성도와 방문자에게 닿는다.
+
+User-agent: *
+Allow: /
+
+# ── 주요 검색엔진 ──────────────────────────────
+User-agent: Googlebot
+Allow: /
+User-agent: Googlebot-Image
+Allow: /
+User-agent: Googlebot-News
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: Slurp
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+User-agent: Baiduspider
+Allow: /
+User-agent: YandexBot
+Allow: /
+
+# ── 한국 검색엔진 (성도 대다수가 한국어로 검색한다) ──
+User-agent: Yeti
+Allow: /
+User-agent: NaverBot
+Allow: /
+User-agent: Daum
+Allow: /
+User-agent: Daumoa
+Allow: /
+User-agent: ZumBot
+Allow: /
+
+# ── AI 크롤러·어시스턴트 ────────────────────────
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Meta-ExternalAgent
+Allow: /
+User-agent: FacebookBot
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+User-agent: YouBot
+Allow: /
+User-agent: PetalBot
+Allow: /
+User-agent: Bytespider
+Allow: /
+User-agent: Diffbot
+Allow: /
+User-agent: MistralAI-User
+Allow: /
+
+# ── 소셜 미리보기 봇 (카카오톡·페이스북·트위터·라인) ──
+User-agent: kakaotalk-scrap
+Allow: /
+User-agent: facebookexternalhit
+Allow: /
+User-agent: Twitterbot
+Allow: /
+User-agent: LinkedInBot
+Allow: /
+User-agent: line-poker
+Allow: /
+User-agent: Discordbot
+Allow: /
+User-agent: TelegramBot
+Allow: /
+User-agent: WhatsApp
+Allow: /
+
+Sitemap: https://{{DOMAIN}}/sitemap.xml
