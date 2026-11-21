@@ -41,10 +41,17 @@ description: >
 3. 원문의 **모든 문장** 보존 (삭제선 포함), **순서 불변**
 4. 성경 구절: 한글 개역개정 기본. 원문과 차이 시 영어 번역(ESV/NIV/NKJV/YLT) 비교
 5. 히브리어/그리스어: 원문 + 한글 음역 + 뜻 표기
-6. **출력 경로**: 현재 Claude Code 세션이 열린 폴더(Primary working directory) 아래 `docs/` 디렉터리에 저장
-   - 폴더 없으면 자동 생성: `mkdir -p {SESSION_ROOT}/docs`
-   - 파일명: `sermon-{설교제목}-{YYYYMMDD}.html` (공백은 하이픈으로, 한글 허용)
-   - 예: `docs/sermon-참잘사는사람-20260527.html`
+6. **출력 경로**: 원문을 어떻게 받았느냐에 따라 다르다
+   - **A. 원문을 파일 경로로 받은 경우** (예: `/Volumes/KAIFACUN/Documents/목장모임/20261121/설교원문.rtf`)
+     → **원본 파일과 같은 폴더**에 저장한다 (`docs/` 하위 폴더를 만들지 않는다)
+     - 예: `/Volumes/KAIFACUN/Documents/목장모임/20261121/sermon-오늘도-감사로-걸어갑니다-20261121.html`
+     - 같은 이름의 파일이 이미 있으면 덮어쓰기 전에 사용자에게 확인한다
+   - **B. 원문을 텍스트로 붙여 넣은 경우**
+     → 현재 Claude Code 세션이 열린 폴더(Primary working directory) 아래 `docs/` 디렉터리에 저장
+     - 폴더 없으면 자동 생성: `mkdir -p {SESSION_ROOT}/docs`
+     - 예: `docs/sermon-참잘사는사람-20260527.html`
+   - 파일명(공통): `sermon-{설교제목}-{YYYYMMDD}.html` (공백은 하이픈으로, 한글 허용)
+   - `.rtf`·`.docx` 원문은 `textutil -convert txt -stdout {파일}`로 텍스트를 뽑아 작업한다 (원본 파일은 수정하지 않는다)
 7. 저장 완료 후 전체 경로를 사용자에게 알린다
 
 ### Step 4: Notion 생성 (요청 시)
